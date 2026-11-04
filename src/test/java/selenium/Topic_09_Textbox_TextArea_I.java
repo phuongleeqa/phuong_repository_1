@@ -9,7 +9,7 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 import utilities.Random_Email;
 
-public class Topic_09_Textbox_TextArea {
+public class Topic_09_Textbox_TextArea_I {
     WebDriver driver;
     String firstName, lastName, fullName, emailAddress, password, reviewProduct;
     @BeforeClass
