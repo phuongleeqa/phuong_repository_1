@@ -1,23 +1,21 @@
 package selenium;
 
-import org.openqa.selenium.By;
-import org.openqa.selenium.Keys;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
+import org.openqa.selenium.*;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.interactions.Actions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
+import org.openqa.selenium.JavascriptExecutor;
 
 import java.time.Duration;
 import java.util.List;
 
-public class Topic_16_Actions {
+public class Topic_16_Actions_II {
     WebDriver driver;
     Actions actions;
+
 
     @BeforeClass
     public void  initialBrowser() {
@@ -26,35 +24,49 @@ public class Topic_16_Actions {
         driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(30));
 
         actions = new Actions(driver);
+
+        System.out.println("Driver Info: " + driver.toString());
     }
 
 
     @Test
-    public void TC_01_Hover(){
-        driver.get("https://automationfc.github.io/jquery-tooltip/");
+    public void TC_01_Double_Click(){
+        driver.get("https://automationfc.github.io/basic-form/index.html");
 
-        actions.moveToElement(driver.findElement(By.cssSelector("input#age")))
-                .perform();
+        JavascriptExecutor jsExecutor = (JavascriptExecutor) driver;
+
+        if (driver.toString().contains("Firefox")){
+        jsExecutor.executeScript("arguments[0].scrollIntoView(true);",
+                driver.findElement(By.xpath("//button[text()='Double click me']")));}
+
         actions.pause(Duration.ofSeconds(3)).perform();
 
-        Assert.assertEquals(driver.findElement(By.cssSelector("div.ui-tooltip-content")).getText(),
-                "We ask for your age only for statistical purposes.");
+        actions.doubleClick(driver.findElement(By.xpath("//button[text()='Double click me']"))).perform();
 
+        Assert.assertTrue(driver.findElement(By.xpath("//p[text()='Hello Automation Guys!']")).isDisplayed());
     }
 
     @Test
-    public void TC_02_login(){
-        driver.get("https://coinmarketcap.com/");
+    public void TC_02_Right_Click() throws InterruptedException {
+        driver.get("https://swisnl.github.io/jQuery-contextMenu/demo.html");
 
-        //actions.moveToElement(driver.findElement(By.xpath("//div[text()='Dashboard']"))).perform();
-        //actions.pause(Duration.ofSeconds(5)).perform();
+        actions.contextClick(driver.findElement(By.xpath("//span[text()='right click me']"))).perform();
+        actions.pause(Duration.ofSeconds(2)).perform();
 
-        //driver.findElement(By.xpath("//div.[@class='section']//a[text()='Bitcoin ETFs']")).click();
+        Assert.assertTrue(driver.findElement(By.cssSelector("li.context-menu-icon-quit")).isDisplayed());
 
-        //Actions click
-        //actions.click(driver.findElement(By.xpath("//div.[@class='section']//a[text()='Bitcoin ETFs']"))).perform();
+        actions.moveToElement(driver.findElement(By.cssSelector("li.context-menu-icon-quit"))).perform();
+        actions.pause(Duration.ofSeconds(2)).perform();
 
-        Assert.assertTrue(driver.findElement(By.xpath("//div/a[text()= 'Bitcoin ETFs']")).isDisplayed());
+        Assert.assertTrue(driver.findElement(By.cssSelector("li.context-menu-icon-quit.context-menu-visible.context-menu-hover")).isDisplayed());
+
+        actions.click(driver.findElement(By.cssSelector("li.context-menu-icon-quit"))).perform();
+        Thread.sleep(2000);
+
+        driver.switchTo().alert().accept();
+        Thread.sleep(2000);
+
+        Assert.assertFalse(driver.findElement(By.cssSelector("li.context-menu-icon-quit")).isDisplayed());
 
     }
 
@@ -105,6 +117,7 @@ public class Topic_16_Actions {
         actions.keyDown(Keys.CONTROL).perform();
 
         Assert.assertEquals(driver.findElement(By.cssSelector("ol#selectable>li.ui-selected")).getSize(), 5);
+
     }
 
     //    3 - Clean
@@ -113,5 +126,4 @@ public class Topic_16_Actions {
         driver.quit();
 
     }
-
 }
