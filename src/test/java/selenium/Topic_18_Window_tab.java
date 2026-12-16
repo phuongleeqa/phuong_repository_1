@@ -3,6 +3,7 @@ package selenium;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.firefox.FirefoxDriver;
+import org.openqa.selenium.support.ui.Select;
 import org.testng.Assert;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
@@ -113,6 +114,50 @@ public class Topic_18_Window_tab {
         switchToWindowByTitle("Mobile");
 
         driver.findElement(By.cssSelector("input#search")).sendKeys("Samsung Galaxy");
+    }
+
+    @Test
+    public void TC_03_Harvard(){
+
+        driver.get("https://courses.dce.harvard.edu/");
+
+        String  courseWindowID = driver.getWindowHandle();
+
+        driver.findElement(By.cssSelector("a[data-action = 'login']")).click();
+
+        switchToWindowByID(courseWindowID);
+
+        Assert.assertEquals(driver.findElement(By.cssSelector("header>h1")).getText(),
+                "DCE Login Portal");
+
+        closeAllWindow(courseWindowID);
+
+        Assert.assertEquals(driver.findElement(By.cssSelector("p.sam-wait__message")).getText(),
+                "Authentication was not successful. Please try again.");
+
+        driver.findElement(By.cssSelector("button.sam-wait__close")).click();
+
+        String courseName = "Data Science: An Artificial Ecosystem";
+
+        driver.findElement(By.cssSelector("input#crit-keyword"))
+                .sendKeys(courseName);
+
+        new Select(driver.findElement(By.cssSelector("select#crit-srcdb"))).
+                selectByVisibleText("Harvard Summer School 2026");
+
+        new Select(driver.findElement(By.cssSelector("select#crit-summer_school"))).
+                selectByVisibleText("Harvard College");
+
+        new Select(driver.findElement(By.cssSelector("select#crit-session"))).
+                selectByVisibleText("Any Part of Term");
+
+        driver.findElement(By.cssSelector("button#search-button")).click();
+
+        Assert.assertEquals(driver.findElement(By.cssSelector("span.result__title")).getText(),
+                courseName);
+
+
+
     }
     //    3 - Clean
     @AfterClass
