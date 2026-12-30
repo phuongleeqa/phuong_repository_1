@@ -11,6 +11,7 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
 import java.time.Duration;
+import java.util.List;
 
 public class Topic_19_Popup {
     WebDriver driver;
@@ -18,7 +19,7 @@ public class Topic_19_Popup {
     public void  initialBrowser() {
         driver = new FirefoxDriver();
         driver.manage().window().maximize();
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(30));
+        setImplicitTimeout(longTimeout);
     }
 
     //    2 - Action/Execute: Tuong tac len elements enter verify/....
@@ -76,11 +77,85 @@ public class Topic_19_Popup {
 
     }
 
+    @Test
+    public void TC_04_NotInDom() throws InterruptedException {
+        driver.get("https://tiki.vn/");
+        Thread.sleep(5000);
+
+        setImplicitTimeout (shortTimeout);
+       List<WebElement> popupContainer = driver.findElements(By.cssSelector("div#VIP_BUNDLE"));
+        setImplicitTimeout (longTimeout);
+
+        if (popupContainer.size() >0 && popupContainer.get(0).isDisplayed()){
+            driver.findElement(By.cssSelector("div#VIP_BUNDLE img[alt='close-icon']")).click();
+            Thread.sleep(3000);
+            System.out.println("Popup is displayed and closed!!!");
+        }
+        else {
+            System.out.println("Popup is not displayed!");
+        }
+        
+        driver.findElement(By.cssSelector("div[data-view-id='header_header_account_container']")).click();
+
+        WebElement loginPopup = driver.findElement(By.cssSelector("div.ReactModal__Content"));
+
+        Assert.assertTrue(loginPopup.isDisplayed());
+
+        driver.findElement(By.cssSelector("p.login-with-email")).click();
+        driver.findElement(By.xpath("//button[text()= 'Đăng nhập']")).click();
+
+        Assert.assertTrue(driver.findElement(By.xpath("//span[@class='error-mess' and text()='Email không được để trống']")).isDisplayed());
+        Assert.assertTrue(driver.findElement(By.xpath("//span[@class='error-mess' and text()='Mật khẩu không được để trống']")).isDisplayed());
+
+        driver.findElement(By.cssSelector("button.btn-close>img")).click();
+        Thread.sleep(3000);
+
+        setImplicitTimeout(shortTimeout);
+        Assert.assertEquals(driver.findElements(By.cssSelector("div.React_Content")).size(),0);
+        setImplicitTimeout(longTimeout);
+    }
+
+    @Test
+    public void TC_05_MaiPhuong_NotInDOM () throws InterruptedException {
+        driver.get("https://ngoaingu24h.vn/");
+
+        driver.findElement(By.xpath("//button[text()= 'Đăng nhập']")).click();
+
+        List<WebElement> loginPopup = driver.findElements(By.cssSelector("div.MuiDialog-container>div"));
+
+        //Khi popup hien thi va luon co trong HTML
+        Assert.assertTrue(driver.findElement(By.cssSelector("div.MuiDialog-container>div")).isDisplayed());
+        Assert.assertTrue(loginPopup.size() > 0 && loginPopup.get(0).isDisplayed());
+
+        driver.findElement(By.cssSelector("input[autocomplete='username']")).sendKeys("testa1@gmail.com");
+        driver.findElement(By.cssSelector("input[autocomplete='new-password']")).sendKeys("Pass1111@@@@");
+
+        driver.findElement(By.xpath("//form//button[text()='Đăng nhập']")).click();
+        Assert.assertEquals(driver.findElement(By.cssSelector("div#notistack-snackbar")).getText(), "Bạn đã đăng nhập sai tài khoản hoặc mật khẩu!");
+
+        driver.findElement(By.cssSelector("button.close-btn")).click();
+        Thread.sleep(2000);
+
+        setImplicitTimeout(shortTimeout);
+        loginPopup = driver.findElements(By.cssSelector("div.MuiDialog-container>div"));
+        setImplicitTimeout(longTimeout);
+
+        Assert.assertTrue(loginPopup.size()==0 && loginPopup.isEmpty());
+
+    }
+
     //    3 - Clean
     @AfterClass
     public void cleanBrowser(){
         driver.quit();
 
     }
+
+    private void setImplicitTimeout(long timeInSecond) {
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(timeInSecond));
+    }
+
+    private long shortTimeout = 5;
+    private long longTimeout = 30;
 
 }
